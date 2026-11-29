@@ -10,7 +10,7 @@
         <!--        同一分钟内发送的消息，只显示一个发送时间-->
         <div v-if="item.createTime!==messageList[index-1]?.createTime" class="time">{{ item.createTime }}</div>
         <!--        根据消息类型采用不同的消息组件展示-->
-        <component :is="TextMessage" :message="item"/>
+        <component :is="components.TEXT" :message="item"/>
       </div>
     </div>
   </div>

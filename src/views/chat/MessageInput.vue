@@ -1,11 +1,248 @@
 <template>
   <div id="message-input-container">
-    消息输入区域
+    <div class="box-wrapper">
+      <div class="menu-list">
+        <div
+            v-for="item in menus"
+            :key="item.name"
+            :title="item.title"
+            class="menu-item"
+            @click.stop="item.fn($event)"
+        >
+          <svg-icon
+              :name="`icon-${item.name}`"
+              class="menu-icon"
+          />
+        </div>
+      </div>
+      <div class="input-wrapper">
+        <textarea
+            v-model="content"
+            placeholder="请输入消息内容"
+            @paste="handlePaste" @keydown.enter="handleEnter"/>
+      </div>
+      <div class="btn-wrapper">
+        <a-tooltip>
+          <template #title>Enter发送消息，Ctrl + Enter 换行</template>
+          <a-button type="primary" @click="handleSend">发送</a-button>
+        </a-tooltip>
+      </div>
+      <!--    上传控件 允许多选-->
+      <input ref="uploadRef" :accept="acceptType" hidden multiple type="file" @change="handleFileChange">
+      <!--      表情包-->
+      <Emoji ref="emojiRef" @change="handleEmojiChange"/>
+
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
+import Emoji from '@/views/chat/emoj/index.vue'
+import {nextTick} from "vue";
+import {message} from "ant-design-vue";
+
+
+const emojiRef = ref(null)
+//输入的内容
+const content = ref("")
+const uploadRef = ref(null);
+//控制允许的文件类型
+const acceptType = ref('')
+//记录选择的是文件还是图片，方便后续发送不同的消息类型
+const uploadMode = ref('image')
+//存储上传控件选择的图片
+const fileList = ref([])
+const menus = [
+  {
+    name: "sticker",
+    title: "选择表情",
+    fn: openStickerBox
+  },
+  {
+    name: "image",
+    title: "选择图片",
+    fn: pickPhoto
+  },
+  {
+    name: "file",
+    title: "选择文件",
+    fn: attachFile
+  },
+  {
+    name: "micro",
+    title: "选择语音",
+    fn: recordVoice
+  },
+  {
+    name: "video",
+    title: "打开视频",
+    fn: loadVideo
+  }
+]
+//处理上传组件改变事件
+const handleFileChange = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const files = input.files
+  if (!files || files.length === 0) {
+    return
+  }
+  console.log(files)
+  //为了方便处理，转换成数组
+  const selectedFiles = Array.from(files)
+  fileList.value.push(...selectedFiles)
+  //清空value,否则下一次不会触发change事件
+  input.value = ''
+}
+//选择表情包变化时
+const handleEmojiChange = (emoji) => {
+  content.value += emoji
+}
+
+function openStickerBox(e?: MouseEvent) {
+  emojiRef.value?.open(e)
+}
+
+function pickPhoto() {
+  uploadMode.value = 'image'
+  acceptType.value = 'image/*'
+  //等 accept 更新到 DOM 后再触发点击
+  nextTick(() => {
+    uploadRef.value.click()
+  })
+  console.log(uploadRef.value)
+}
+
+function attachFile() {
+  uploadMode.value = 'file'
+  acceptType.value = ''
+  nextTick(() => {
+    uploadRef.value?.click()
+  })
+}
+
+function recordVoice() {
+
+}
+
+function loadVideo() {
+
+}
+
+//处理文本域键盘回车事件
+const handleEnter = (e: keyBoardEvent) => {
+  // 1. 中文输入法选词期间按回车，直接放行，不拦截
+  if (e.isComposing) return
+
+  // 2. Ctrl + Enter（Mac 兼容 Command + Enter）：在当前光标处换行
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault()
+    const target = e.target as HTMLTextAreaElement
+    const start = target.selectionStart
+    const end = target.selectionEnd
+
+    content.value = content.value.slice(0, start) + '\n' + content.value.slice(end)
+
+    // 把光标移到新换行的位置
+    nextTick(() => {
+      target.selectionStart = target.selectionEnd = start + 1
+    })
+    return
+  }
+
+  // 3. 普通 Enter：阻止默认换行并发送
+  e.preventDefault()
+  handleSend()
+}
+//处理粘贴事件
+const handlePaste = (event: ClipboardEvent) => {
+  const data = event.clipboardData || (window as any).clipboardData
+  if (!data?.items?.length) return
+
+  for (const item of data.items) {
+    // 只处理文件类型（跳过纯文本，让文本正常粘贴进输入框）
+    if (item.kind !== 'file') continue
+
+    const file = item.getAsFile()
+    if (!file) continue
+
+    event.preventDefault()
+
+    const uploadType = file.type.startsWith('image/') ? 'image' : 'file'
+    fileList.value.push(file)
+
+    message.info(uploadType === 'image' ? '已粘贴图片' : '已粘贴文件')
+    console.log('粘贴结果:', {uploadType, file})
+  }
+}
+//处理发送事件
+const handleSend = () => {
+
+}
 
 </script>
 <style lang="scss" scoped>
+#message-input-container {
+  height: 100%;
+  box-sizing: border-box;
 
+  .box-wrapper {
+    height: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #FFECCB;
+    background-color: #f5f5f5;
+    padding: 0 20px 0 10px;
+
+    .menu-list {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      font-size: 22px;
+
+      .menu-item {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        .menu-icon {
+          cursor: pointer;
+        }
+
+        &:hover {
+          transform: scale(1.1);
+          color: #9FA0FF;
+        }
+      }
+    }
+
+    .input-wrapper {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+
+
+      textarea {
+        flex: 1;
+        width: 100%;
+        border: none;
+        outline: none;
+        resize: none;
+        background-color: transparent;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.5;
+        padding: 10px;
+      }
+    }
+
+    .btn-wrapper {
+      text-align: right;
+      padding: 10px 20px 20px;
+    }
+  }
+}
 </style>
