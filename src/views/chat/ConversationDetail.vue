@@ -29,7 +29,7 @@ const title = computed(() => {
   if (!matched) {
     return ""
   }
-  return matched.name
+  return matched.title
 })
 
 </script>
@@ -53,10 +53,13 @@ const title = computed(() => {
     align-items: center;
     padding: 0 20px;
     box-sizing: border-box;
-    border-bottom: 1px solid red;
+    background-color: #f5f5f5;
+    opacity: 0.6;
 
     .left {
-
+      color: #FF5A22;
+      font-weight: bold;
+      font-size: 20px;
     }
 
     .right {
@@ -68,7 +71,6 @@ const title = computed(() => {
     flex: 6 1 0;
     min-height: 0;
     overflow-y: auto;
-    border: 1px solid red;
   }
 
   .message-input {

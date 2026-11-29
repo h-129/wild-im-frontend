@@ -35,20 +35,20 @@
             <div class="info">
               <div class="name">
                 {{
-                  item.type === ConversationType.SYSTEM ? "系统消息" : item.name
+                  item.type === ConversationType.SYSTEM ? "系统消息" : item.title
                 }}
               </div>
-              <div class="time">{{ item.lastTime }}</div>
+              <div class="time">{{ formatTime(item.latestMessage?.sendTime) }}</div>
             </div>
             <!-- 最近的一条消息 -->
             <div class="last-message">
-              <span>{{ formatLastMessage(item.type, item.lastMessage) }}</span>
+              <span>{{ formatLastMessage(item.type, item.latestMessage) }}</span>
             </div>
             <div
-                v-if="item.unreadCount && item.unreadCount > 0"
+                v-if="item.unreadMessageCount && item.unreadMessageCount > 0"
                 class="unread-count"
             >
-              {{ item.unreadCount > 99 ? "99+" : item.unreadCount }}
+              {{ item.unreadMessageCount > 99 ? "99+" : item.unreadMessageCount }}
             </div>
           </div>
         </div>
@@ -58,21 +58,49 @@
 </template>
 
 <script lang="ts" setup>
+import {onMounted} from "vue";
 import {PlusOutlined} from "@ant-design/icons-vue";
 import IconNotice from "@/assets/raw-icon/notice.svg";
 import avatarDefault from "@/assets/avatar/user-default.jpg";
 import {ConversationType} from "@/enums/conversationEnum";
 import {MessageType} from "@/enums/messageEnum";
-import type {ConversationItem, LastMessage} from "@/types/conversation";
+import type {ConversationItem, MessageVo} from "@/types/conversation";
 import {useConversation} from "@/hooks/useConversation";
 import {useRouter} from "vue-router";
 
-const {keyword, conversationList, clearUnread} = useConversation();
+const {keyword, conversationList, clearUnread, fetchConversations} = useConversation();
 const router = useRouter();
+
+onMounted(() => {
+  fetchConversations();
+});
+
+// 格式化时间：今天显示 HH:mm，昨天显示 "昨天"，更早显示 MM/dd
+const formatTime = (sendTime?: string): string => {
+  if (!sendTime) return "";
+  const date = new Date(sendTime.replace(/-/g, "/"));
+  if (Number.isNaN(date.getTime())) return sendTime;
+
+  const now = new Date();
+  if (date.toDateString() === now.toDateString()) {
+    return `${String(date.getHours()).padStart(2, "0")}:${String(
+        date.getMinutes()
+    ).padStart(2, "0")}`;
+  }
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) {
+    return "昨天";
+  }
+
+  return `${date.getMonth() + 1}/${date.getDate()}`;
+};
+
 // 格式化最近一条消息摘要
 const formatLastMessage = (
     convType: ConversationType | undefined,
-    msg?: LastMessage
+    msg?: MessageVo | null
 ): string => {
   if (!msg) return "";
 
@@ -94,19 +122,20 @@ const formatLastMessage = (
       text = msg.fileName ? `[文件] ${msg.fileName}` : "[文件]";
       break;
     case MessageType.WITHDRAW:
-      return msg.senderName
-          ? `${msg.senderName} 撤回了一条消息`
+      return msg.fromUserName
+          ? `${msg.fromUserName} 撤回了一条消息`
           : "撤回了一条消息";
     default:
       text = msg.content ?? "";
   }
 
-  if (convType === ConversationType.GROUP && msg.senderName && text) {
-    return `${msg.senderName}：${text}`;
+  if (convType === ConversationType.GROUP && msg.fromUserName && text) {
+    return `${msg.fromUserName}：${text}`;
   }
   return text;
 };
-//实现点击会话切换聊天窗口或系统通知详情面板的功能
+
+// 实现点击会话切换聊天窗口或系统通知详情面板的功能
 const navToDetail = ({id, type}: {
   id: number;
   type?: ConversationType;
@@ -118,16 +147,14 @@ const navToDetail = ({id, type}: {
       type: type,
     }
   });
-}
+};
+
 // 处理选中的会话
 const handleSelectConversation = (item: ConversationItem) => {
-  //清空未读
   clearUnread(item.id);
-  // 后续在这里切换右侧聊天窗口或系统通知详情面板
-  navToDetail(item)
+  navToDetail(item);
 };
 </script>
-
 <style lang="scss" scoped>
 #conversation-list-container {
   width: 100%;

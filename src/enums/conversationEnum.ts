@@ -3,6 +3,6 @@
  */
 export enum ConversationType {
     SYSTEM = 'SYSTEM',
-    PRIVATE = 'PRIVATE',
+    SINGLE = 'SINGLE',
     GROUP = 'GROUP'
 }
