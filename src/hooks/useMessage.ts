@@ -1,122 +1,58 @@
-//模拟数据
-const mockData = [
-    {
-        id: 284,
-        conversationId: 21,
-        fromUserId: 1,
-        targetUserId: 2,
-        fromUserNickname: "萌萌",
-        groupId: null,
-        fromUserAvatar: "/api/uploads/private/2026/11/18/fba29a47-031d-42d2-a730-6418bb385036.jpg",
-        fromUserRemark: null,
-        content: "你好呀，瑞萌萌",
-        type: "TEXT",
-        extra: null,
-        duration: null,
-        fileName: null,
-        fileSize: null,
-        fileType: null,
-        fileUrl: null,
-        thumb: null,
-        createTime: "2026-11-22 15:30"
-    },
-    {
-        id: 285,
-        conversationId: 21,
-        fromUserId: 2,
-        targetUserId: 1,
-        fromUserNickname: "我",
-        groupId: null,
-        fromUserAvatar: null,
-        fromUserRemark: null,
-        content: "在呢，刚调完手机端聊天的弹性布局\n现在试试多类型消息渲染",
-        type: "TEXT",
-        extra: null,
-        duration: null,
-        fileName: null,
-        fileSize: null,
-        fileType: null,
-        fileUrl: null,
-        thumb: null,
-        createTime: "2026-11-22 15:31"
-    },
-    {
-        id: 286,
-        conversationId: 21,
-        fromUserId: 1,
-        targetUserId: 2,
-        fromUserNickname: "萌萌",
-        groupId: null,
-        fromUserAvatar: "/api/uploads/private/2026/11/18/fba29a47-031d-42d2-a730-6418bb385036.jpg",
-        fromUserRemark: "萌萌",
-        content: null,
-        type: "IMAGE",
-        extra: {width: 1080, height: 1920},
-        duration: null,
-        fileName: "mobile-layout.png",
-        fileSize: 245760,
-        fileType: "image/png",
-        fileUrl: "/api/uploads/private/2026/11/22/mobile-layout.png",
-        thumb: "/api/uploads/private/2026/11/22/mobile-layout-thumb.png",
-        createTime: "2026-11-22 15:32"
-    },
-    {
-        id: 287,
-        conversationId: 21,
-        fromUserId: 2,
-        targetUserId: 1,
-        fromUserNickname: "我",
-        groupId: null,
-        fromUserAvatar: null,
-        fromUserRemark: null,
-        content: null,
-        type: "AUDIO",
-        extra: {played: false},
-        duration: 8,
-        fileName: "voice_287.mp3",
-        fileSize: 64200,
-        fileType: "audio/mpeg",
-        fileUrl: "/api/uploads/private/2026/11/22/voice_287.mp3",
-        thumb: null,
-        createTime: "2026-11-22 15:33"
-    },
-    {
-        id: 288,
-        conversationId: 21,
-        fromUserId: 1,
-        targetUserId: 2,
-        fromUserNickname: "萌萌",
-        groupId: null,
-        fromUserAvatar: "/api/uploads/private/2026/11/18/fba29a47-031d-42d2-a730-6418bb385036.jpg",
-        fromUserRemark: null,
-        content: null,
-        type: "FILE",
-        extra: {ext: "zip"},
-        duration: null,
-        fileName: "chat-ui-demo.zip",
-        fileSize: 1048576,
-        fileType: "application/zip",
-        fileUrl: "/api/uploads/private/2026/11/22/chat-ui-demo.zip",
-        thumb: null,
-        createTime: "2026-11-22 15:35"
-    }
-]
+import {useRoute} from "vue-router";
 import {useUserStore} from "@/store";
+import {getMessageList} from "@/api/message";
+import type {MessageVo} from "@/types/message";
 
+// 在后端 MessageVo 基础上，扩展前端展示用的 isOwner 字段
+export type MessageItem = MessageVo & {
+    isOwner: boolean;
+};
 
-const fetchMessage = () => {
-    const userStore = useUserStore();
-    const currentUserId = userStore.getUserInfo.id
-    mockData.forEach(item => {
-        //判断是否是自己发送的消息是的话加一个标记
-        item.isOwner = item.fromUserId === currentUserId;
-    })
-    messageList.value = mockData
-}
-const messageList = ref([])
 export const useMessage = () => {
-    fetchMessage()
+    const route = useRoute();
+    const userStore = useUserStore();
+    const messageList = ref<MessageItem[]>([]);
+
+    const fetchMessage = async (conversationId: number, lastMessageId?: number, size = 20) => {
+        try {
+            const currentUserId = userStore.getUserInfo?.id;
+            const res = await getMessageList({
+                conversationId,
+                lastMessageId,
+                size,
+            });
+
+            const list: MessageItem[] = (res.data ?? []).map((item) => ({
+                ...item,
+                isOwner: item.fromUserId === currentUserId,
+            }));
+
+            // 首次加载直接覆盖；后续上拉加载历史记录（传了 lastMessageId）时拼到数组最前面
+            if (lastMessageId) {
+                messageList.value = [...list, ...messageList.value];
+            } else {
+                messageList.value = list;
+            }
+        } catch (e) {
+            // 拦截器已处理提示，这里兜底防止未捕获异常
+        }
+    };
+
+    // 监听路由参数 id 变化，自动拉取数据
+    watch(
+        () => route.query.id,
+        (newId) => {
+            if (!newId) {
+                messageList.value = [];
+                return;
+            }
+            void fetchMessage(Number(newId));
+        },
+        {immediate: true}
+    );
+
     return {
-        messageList
-    }
-}
+        messageList,
+        fetchMessage,
+    };
+};
