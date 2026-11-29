@@ -8,7 +8,7 @@
       <!--      消息列表 -->
       <div v-for="(item,index) in messageList" :key="item.id" class="message-item">
         <!--        同一分钟内发送的消息，只显示一个发送时间-->
-        <div v-if="item.createTime!==messageList[index-1]?.createTime" class="time">{{ item.createTime }}</div>
+        <div v-if="item.createTime!==messageList[index-1]?.sendTime" class="time">{{ item.sendTime }}</div>
         <!--        根据消息类型采用不同的消息组件展示-->
         <component :is="components.TEXT" :message="item"/>
       </div>
