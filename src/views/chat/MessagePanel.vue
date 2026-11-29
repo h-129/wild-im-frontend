@@ -36,6 +36,7 @@ const components = {
     height: 100%;
     display: flex;
     flex-direction: column;
+    gap: 16px; // 统一控制所有消息项的间距
 
     .history-btn {
       font-size: 14px;
