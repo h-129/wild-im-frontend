@@ -3,6 +3,7 @@ import type {AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, Inter
 import type {Result} from "@/types/request";
 import {useUserStore} from "@/store";
 import {CacheConstant, HttpConstant} from "@/constants";
+import router from '@/router';
 // 配置axios请求
 const config: AxiosRequestConfig = {
     baseURL: import.meta.env.VITE_BASE_URL, //基础地址
@@ -29,13 +30,34 @@ request.interceptors.request.use(
 request.interceptors.response.use(
     (response: AxiosResponse<Result>) => {
         const {code, msg} = response.data
-        if (code !== 200) {
-            return Promise.reject(new Error(msg || '请求失败'))
+        switch (code) {
+            case 200:
+                return response.data as any
+            case 401:
+                handleUnauthorized()
+                return Promise.reject(new Error(msg || '登录已过期'))
+            default:
+                return Promise.reject(new Error(msg || '请求失败'))
         }
-        return response.data as any
     },
     (error: AxiosError) => {
+        if (error.response?.status === 401) {
+            handleUnauthorized()
+        }
         return Promise.reject(error)
     }
 )
+let isRedirecting = false
+const handleUnauthorized = () => {
+    const userStore = useUserStore()
+    if (isRedirecting) return
+    isRedirecting = true
+    userStore.clear()
+    router.replace({
+        path: '/auth/login',
+        query: {redirect: router.currentRoute.value.fullPath}
+    }).finally(() => {
+        isRedirecting = false
+    })
+}
 export default request
