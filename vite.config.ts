@@ -41,7 +41,6 @@ export default defineConfig({
         open: true,// 自动打开浏览器
         host: '0.0.0.0',// 开启外部访问
         hmr: true, // 开启热更新
-        ws: true, //开启 websocket 代理
         // 配置代理
         proxy: {
             '/api': {
@@ -49,6 +48,7 @@ export default defineConfig({
                 changeOrigin: true,
                 secure: false,
                 rewrite: (path) => path.replace(/^\/api/, ''),
+                ws: true, // 开启 websocket 代理
             },
         },
     },
