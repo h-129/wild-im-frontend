@@ -27,7 +27,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import avatar from '@/assets/avatar/user-default.jpg'
+import defaultAvatar from '@/assets/avatar/user-default.jpg'
 import {useRoute} from "vue-router";
 import {useRouter} from "vue-router";
 import Chat from '@/assets/raw-icon/chat.svg'
@@ -49,7 +49,7 @@ const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
 const avatarUrl = computed(() => {
-  return userStore.getUserInfo.avatar ?? avatar;
+  return userStore.getUserInfo?.avatar || defaultAvatar;
 })
 //菜单数据
 const menuList: menuType[] = [
@@ -75,7 +75,7 @@ const handleNavTo: void = (to: string) => {
 //确认框确认事件
 const confirm = () => {
   userStore.clear()
-  router.push({
+  router.replace({
     path: '/auth/login',
   })
   message.success('退出登录成功');
