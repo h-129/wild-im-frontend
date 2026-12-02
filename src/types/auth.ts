@@ -24,3 +24,11 @@ export interface LoginResponse {
     accessToken: string;
     refreshToken: string;
 }
+
+/**
+ * 临时票据响应参数
+ */
+export interface WsTicketVo {
+    ticket: string, //票据
+    expireTime: number; //过期时间，单位s
+}
