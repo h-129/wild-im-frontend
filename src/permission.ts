@@ -1,6 +1,7 @@
 import router from '@/router/index';
 import {showFullLoading, hideFullLoading} from '@/utils/loading';
 import {useUserStore} from '@/store';
+import {destroyIm, initIm} from '@/hooks/useIm';
 
 const whiteList = ['/auth/login', '/auth/register'];
 router.beforeEach(async (to, from, next) => {
@@ -27,11 +28,13 @@ router.beforeEach(async (to, from, next) => {
             await userStore.fetchUserInfo();
         } catch (error) {
             userStore.clear();
+            destroyIm()
             hideFullLoading();
             return next({path: '/auth/login', query: {redirect: to.fullPath}});
         }
     }
-
+    //已登录状态进入业务页面(包括刷新浏览器):后台静默初始化 并保持连接
+    initIm()
     next();
 });
 

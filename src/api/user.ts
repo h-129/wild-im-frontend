@@ -28,7 +28,7 @@ export const userInfo = (): Promise<Result<UserInfo>> => {
 //获取 websocket 临时票据接口
 export const getWsTicketApi = (): Promise<Result<WsTicketVo>> => {
     return request<any, Result<WsTicketVo>>({
-        url: '/im/ticket',
+        url: '/im/ws-ticket',
         method: 'get'
     })
 }
