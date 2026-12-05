@@ -15,19 +15,21 @@
           />
         </div>
       </div>
-      <!--      图片预览区-->
-      <div v-if="fileList.length > 0" class="preview-list">
-        <div v-for="(item,index) in fileList" :key="item.previewUrl" class="preview-item">
-          <img :src="item.previewUrl" alt="" class="preview-img"/>
-          <span class="remove-btn" @click="removeImage(index)">x</span>
+      <div ref="inputWrapperRef" class="input-wrapper">
+        <!-- 图片预览区 -->
+        <div v-if="fileList.length > 0" class="preview-list">
+          <div v-for="(item, index) in fileList" :key="item.previewUrl" class="preview-item">
+            <img :src="item.previewUrl" alt="" class="preview-img"/>
+            <span class="remove-btn" @click="removeImage(index)">×</span>
+          </div>
         </div>
-      </div>
-      <div class="input-wrapper">
         <textarea
             v-model="inputText"
             placeholder="请输入消息内容"
             @input="handleInput"
-            @paste="handlePaste" @keydown.enter="handleEnter"/>
+            @paste="handlePaste"
+            @keydown.enter="handleEnter"
+        />
       </div>
       <div class="btn-wrapper">
         <a-tooltip>
@@ -55,6 +57,7 @@ import {send, SocketMessageType} from "@/utils/socket";
 const props = defineProps<
     { conversation?: ConversationItem }
 >()
+const inputWrapperRef = ref(null);
 
 //定义预览图片的接口类型
 interface previewImage {
@@ -85,6 +88,11 @@ const addImages = (files: File[]) => {
       previewUrl: URL.createObjectURL(file)
     })
   })
+  nextTick(() => {
+    if (inputWrapperRef.value) {
+      inputWrapperRef.value.scrollTop = inputWrapperRef.value.scrollHeight;
+    }
+  });
 }
 //删除图片
 const removeImage = (index: number) => {
@@ -301,56 +309,57 @@ onUnmounted(() => {
       }
     }
 
-    .preview-list {
-      display: flex;
-      gap: 8px;
-      padding: 6px 10px;
-      overflow-x: auto;
-      flex-shrink: 0;
-
-      .preview-item {
-        position: relative;
-        flex-shrink: 0;
-
-        .preview-img {
-          width: 60px;
-          height: 60px;
-          object-fit: cover;
-          border-radius: 6px;
-          border: 1px solid #ddd;
-          display: block;
-        }
-
-        .remove-btn {
-          position: absolute;
-          top: -6px;
-          right: -6px;
-          width: 18px;
-          height: 18px;
-          line-height: 16px;
-          text-align: center;
-          border-radius: 50%;
-          background: rgba(0, 0, 0, 0.6);
-          color: #fff;
-          font-size: 12px;
-          cursor: pointer;
-
-          &:hover {
-            background: #ff4d4f;
-          }
-        }
-      }
-    }
-
     .input-wrapper {
       flex: 1;
       min-height: 0;
+      overflow-y: auto; // 图片和文字一起滚动，不再互相挤压
       display: flex;
       flex-direction: column;
 
+      .preview-list {
+        display: flex;
+        flex-wrap: wrap; // 多图自动换行
+        gap: 8px;
+        padding: 8px 10px 4px;
+        flex-shrink: 0;
+
+        .preview-item {
+          position: relative;
+          flex-shrink: 0;
+
+          .preview-img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            display: block;
+          }
+
+          .remove-btn {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 18px;
+            height: 18px;
+            line-height: 16px;
+            text-align: center;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+
+            &:hover {
+              background: #ff4d4f;
+            }
+          }
+        }
+      }
 
       textarea {
         flex: 1;
+        min-height: 60px; // 保底高度，至少能完整显示 2~3 行文字
         width: 100%;
         border: none;
         outline: none;
@@ -359,13 +368,13 @@ onUnmounted(() => {
         box-sizing: border-box;
         font-size: 14px;
         line-height: 1.5;
-        padding: 4px 10px; // 减小上下 padding，避免高度紧张时裁切首行文字2
+        padding: 4px 10px;
       }
     }
 
     .btn-wrapper {
       text-align: right;
-      padding: 10px 20px 20px;
+      padding: 6px 16px 10px;
     }
   }
 }
