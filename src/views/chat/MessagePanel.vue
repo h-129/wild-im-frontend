@@ -18,12 +18,13 @@
 <script lang="ts" setup>
 
 import TextMessage from "@/views/chat/messages/TextMessage.vue";
-import {useMessage} from "@/hooks/useMessage";
+import type {MessageItem} from "@/hooks/useMessage";
 import {useRoute} from "vue-router";
-
-const {messageList} = useMessage();
+//接收父组件传递的消息列表
+const props = defineProps<{
+  messageList: MessageItem[]
+}>()
 const route = useRoute();
-const conversationId = Number(route.query.id)
 //缓存消息组件
 const components = {
   TEXT: TextMessage

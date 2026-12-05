@@ -21,8 +21,10 @@ import {useConversation} from "@/hooks/useConversation";
 import type {ConversationItem} from "@/types/conversation";
 import type {MessageVo, TypingPushPayload} from "@/types/message";
 import {on, off, SocketMessageType,} from "@/utils/socket"
+import {useMessage} from "@/hooks/useMessage";
 
 const {conversationList} = useConversation();
+const {messageList, appendMessage} = useMessage()
 const route = useRoute();
 //根据当前路由参数传递过来的会话id来查询当前会话详情
 const currentConversation = computed<ConversationItem>(() => {
@@ -73,7 +75,9 @@ const handlePeerTyping = (data) => {
 //处理收到后端传递过来的消息信令 用于清除会话管理状态
 const handleReceiveMessage = (msg) => {
   if (msg.conversationId === currentConversation.value?.id) {
-    clearPeerTyping();
+    clearPeerTyping();//收到消息后清除会话管理状态
+    //将接收到的消息追加到消息列表中
+    appendMessage(msg)
   }
 }
 //切换会话时立即重置状态
