@@ -1,5 +1,4 @@
 import {on, off, SocketMessageType, connect, disconnect, type ResponseMessage} from "@/utils/socket";
-import {message} from "ant-design-vue";
 import type {MessageVo} from "@/types/message";
 
 // 状态锁：确保全局监听器在单次登录周期内只注册一次
@@ -11,9 +10,7 @@ const handleConnectSuccess = (_data: unknown, raw: ResponseMessage) => {
 };
 
 const handleError = (_data: unknown, raw: ResponseMessage) => {
-    message.error(raw.message || "消息服务异常").then(r => {
-        console.log(r);
-    });
+    console.error(raw.message || "消息服务异常");
 };
 
 const handleGlobalMessage = (data: MessageVo) => {

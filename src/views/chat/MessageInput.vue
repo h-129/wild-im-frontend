@@ -15,6 +15,13 @@
           />
         </div>
       </div>
+      <!--      图片预览区-->
+      <div v-if="fileList.length > 0" class="preview-list">
+        <div v-for="(item,index) in fileList" :key="item.previewUrl" class="preview-item">
+          <img :src="item.previewUrl" alt="" class="preview-img"/>
+          <span class="remove-btn" @click="removeImage(index)">x</span>
+        </div>
+      </div>
       <div class="input-wrapper">
         <textarea
             v-model="inputText"
@@ -48,6 +55,13 @@ import {send, SocketMessageType} from "@/utils/socket";
 const props = defineProps<
     { conversation?: ConversationItem }
 >()
+
+//定义预览图片的接口类型
+interface previewImage {
+  file: File,
+  previewUrl: string //浏览器本地生成的图片预览地址
+}
+
 const emojiRef = ref(null)
 //输入的内容
 const inputText = ref("")
@@ -58,7 +72,28 @@ const acceptType = ref('')
 //记录选择的是文件还是图片，方便后续发送不同的消息类型
 const uploadMode = ref('image')
 //存储上传控件选择的图片
-const fileList = ref([])
+const fileList = ref<previewImage[]>([])
+//添加图片
+const addImages = (files: File[]) => {
+  files.forEach((file) => {
+    if (!file.type.startsWith("image/")) {
+      return
+    }
+    //添加图片
+    fileList.value.push({
+      file,
+      previewUrl: URL.createObjectURL(file)
+    })
+  })
+}
+//删除图片
+const removeImage = (index: number) => {
+  const [removed] = fileList.value.splice(index, 1)
+  if (removed) {
+    //删除图片预览地址
+    URL.revokeObjectURL(removed.previewUrl)
+  }
+}
 const menus = [
   {
     name: "sticker",
@@ -96,7 +131,7 @@ const handleFileChange = (e: Event) => {
   console.log(files)
   //为了方便处理，转换成数组
   const selectedFiles = Array.from(files)
-  fileList.value.push(...selectedFiles)
+  addImages(selectedFiles)
   //清空value,否则下一次不会触发change事件
   input.value = ''
 }
@@ -175,11 +210,17 @@ const handlePaste = (event: ClipboardEvent) => {
     event.preventDefault()
 
     const uploadType = file.type.startsWith('image/') ? 'image' : 'file'
-    fileList.value.push(file)
+    addImages([file])
 
     message.info(uploadType === 'image' ? '已粘贴图片' : '已粘贴文件')
     console.log('粘贴结果:', {uploadType, file})
   }
+}
+//释放内存，用于销毁已生成的图片预览地址
+const releaseMemory = () => {
+  fileList.value.forEach((item) => {
+    URL.revokeObjectURL(item.previewUrl)
+  })
 }
 //处理输入框内容变化事件
 const handleInput = () => {
@@ -216,6 +257,10 @@ watch(
       lastTypingSentTime = 0
     }
 )
+//组件卸载时，释放内存
+onUnmounted(() => {
+  releaseMemory()
+})
 </script>
 <style lang="scss" scoped>
 #message-input-container {
@@ -252,6 +297,47 @@ watch(
         &:hover {
           transform: scale(1.1);
           color: #9FA0FF;
+        }
+      }
+    }
+
+    .preview-list {
+      display: flex;
+      gap: 8px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      flex-shrink: 0;
+
+      .preview-item {
+        position: relative;
+        flex-shrink: 0;
+
+        .preview-img {
+          width: 60px;
+          height: 60px;
+          object-fit: cover;
+          border-radius: 6px;
+          border: 1px solid #ddd;
+          display: block;
+        }
+
+        .remove-btn {
+          position: absolute;
+          top: -6px;
+          right: -6px;
+          width: 18px;
+          height: 18px;
+          line-height: 16px;
+          text-align: center;
+          border-radius: 50%;
+          background: rgba(0, 0, 0, 0.6);
+          color: #fff;
+          font-size: 12px;
+          cursor: pointer;
+
+          &:hover {
+            background: #ff4d4f;
+          }
         }
       }
     }
