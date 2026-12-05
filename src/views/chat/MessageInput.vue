@@ -17,8 +17,9 @@
       </div>
       <div class="input-wrapper">
         <textarea
-            v-model="content"
+            v-model="inputText"
             placeholder="请输入消息内容"
+            @input="handleInput"
             @paste="handlePaste" @keydown.enter="handleEnter"/>
       </div>
       <div class="btn-wrapper">
@@ -39,12 +40,19 @@
 import Emoji from '@/views/chat/emoj/index.vue'
 import {nextTick} from "vue";
 import {message} from "ant-design-vue";
-
-
+import type {ConversationItem} from "@/types/conversation";
+import {ConversationType} from "@/enums/conversationEnum";
+import type {TypingSendPayload} from "@/types/message";
+import {send, SocketMessageType} from "@/utils/socket";
+//接收父组件传递过来的会话项
+const props = defineProps<
+    { conversation?: ConversationItem }
+>()
 const emojiRef = ref(null)
 //输入的内容
-const content = ref("")
+const inputText = ref("")
 const uploadRef = ref(null);
+let lastTypingSentTime = 0 //记录上一次发送 typing 消息的时间
 //控制允许的文件类型
 const acceptType = ref('')
 //记录选择的是文件还是图片，方便后续发送不同的消息类型
@@ -173,11 +181,41 @@ const handlePaste = (event: ClipboardEvent) => {
     console.log('粘贴结果:', {uploadType, file})
   }
 }
+//处理输入框内容变化事件
+const handleInput = () => {
+  console.log("正在输入", inputText.value)
+  //获取父组件传递过来的会话项
+  const conv = props.conversation
+  if (!conv || conv.type !== ConversationType.SINGLE) {
+    return
+  }
+  if (!inputText.value.trim()) {
+    return;
+  }
+  const data: TypingSendPayload = {
+    conversationId: conv.id,
+    targetId: conv.targetId,
+  }
+  //防抖处理，避免频繁发送 typing 消息
+  const now = Date.now();
+  if (now - lastTypingSentTime < 2000) return;
+  lastTypingSentTime = now;
+  send({
+    type: SocketMessageType.TYPING,
+    data: data
+  })
+}
 //处理发送事件
 const handleSend = () => {
 
 }
-
+//切换会话时，清空 typing 消息
+watch(
+    () => props.conversation?.id,
+    () => {
+      lastTypingSentTime = 0
+    }
+)
 </script>
 <style lang="scss" scoped>
 #message-input-container {
@@ -235,7 +273,7 @@ const handleSend = () => {
         box-sizing: border-box;
         font-size: 14px;
         line-height: 1.5;
-        padding: 10px;
+        padding: 4px 10px; // 减小上下 padding，避免高度紧张时裁切首行文字2
       }
     }
 

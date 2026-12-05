@@ -2,14 +2,14 @@
   <div id="conversation-detail-container">
     <div class="header-wrapper">
       <div class="left">
-        <span>{{ title }}</span>
+        <span>{{ displayTitle }}</span>
       </div>
       <div class="right">
         <EllipsisOutlined :style="{fontSize: '24px',color: '#333'}"/>
       </div>
     </div>
-    <MessagePanel class="message-panel"/>
-    <MessageInput class="message-input"/>
+    <MessagePanel :conversation="currentConversation" class="message-panel"/>
+    <MessageInput :conversation="currentConversation" class="message-input"/>
   </div>
 </template>
 <script lang="ts" setup>
@@ -18,20 +18,82 @@ import MessageInput from "@/views/chat/MessageInput.vue";
 import {EllipsisOutlined} from "@ant-design/icons-vue";
 import {useRoute} from "vue-router";
 import {useConversation} from "@/hooks/useConversation";
+import type {ConversationItem} from "@/types/conversation";
+import type {MessageVo, TypingPushPayload} from "@/types/message";
+import {on, off, SocketMessageType,} from "@/utils/socket"
 
 const {conversationList} = useConversation();
 const route = useRoute();
-//根据当前路由参数传递过来的会话id来进行查询显示顶部标题
-const title = computed(() => {
+//根据当前路由参数传递过来的会话id来查询当前会话详情
+const currentConversation = computed<ConversationItem>(() => {
   const currentTargetId = Number(route.query.id)
   //如果匹配到就返回命中的第一个数组
   const matched = conversationList.value.find((conversation) => conversation.id === currentTargetId)
   if (!matched) {
     return ""
   }
-  return matched.title
+  return matched
 })
-
+//对方正在输入会话管理
+const isPeerTyping = ref(false)
+//对方正在输入定时器
+let typingTimer = null;
+//显示标题
+const displayTitle = computed(() => {
+  if (!currentConversation.value) {
+    return ""
+  }
+  return isPeerTyping.value ? "对方正在输入..." : currentConversation.value.title
+})
+//清空对方正在输入会话管理
+const clearPeerTyping = () => {
+  isPeerTyping.value = false;
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+  }
+}
+//收到TYPING信令
+const handlePeerTyping = (data) => {
+  if (data.conversationId !== currentConversation.value?.id) {
+    return;
+  }
+  //设置对方正在输入会话管理为true
+  isPeerTyping.value = true;
+  //如果定时器存在就清除定时器
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+  }
+  //设置对方正在输入定时器为5秒
+  typingTimer = setTimeout(() => {
+    isPeerTyping.value = false;
+    typingTimer = null;
+  }, 5000)
+}
+//处理收到后端传递过来的消息信令 用于清除会话管理状态
+const handleReceiveMessage = (msg) => {
+  if (msg.conversationId === currentConversation.value?.id) {
+    clearPeerTyping();
+  }
+}
+//切换会话时立即重置状态
+watch(
+    () => currentConversation.value?.id,
+    () => clearPeerTyping(),
+)
+//组件挂载生命周期
+onMounted(() => {
+  //订阅TYPING信令
+  on<TypingPushPayload>(SocketMessageType.TYPING, handlePeerTyping)
+  //订阅MESSAGE信令用于清除会话管理状态
+  on<MessageVo>(SocketMessageType.MESSAGE, handleReceiveMessage)
+})
+//组件销毁生命周期
+onUnmounted(() => {
+  off<TypingPushPayload>(SocketMessageType.TYPING, handlePeerTyping)
+  off<MessageVo>(SocketMessageType.MESSAGE, handleReceiveMessage)
+  clearPeerTyping()
+})
 </script>
 <style lang="scss" scoped>
 #conversation-detail-container {
