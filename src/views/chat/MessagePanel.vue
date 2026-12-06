@@ -33,8 +33,8 @@ const components = {
 <style lang="scss" scoped>
 #message-panel-container {
   .message-list {
-    padding: 10px;
-    height: 100%;
+    padding: 16px 16px 24px; // 上 16px，左右 16px，底部留 24px 避免贴死输入框
+    min-height: 100%; // 确保消息列表高度至少为父容器高度 不能写 height: 100%，否则滚动时 padding-bottom 会失效
     display: flex;
     flex-direction: column;
     gap: 16px; // 统一控制所有消息项的间距
