@@ -23,7 +23,7 @@
             </span>
             <span class="section-title">联系人</span>
           </div>
-          <span class="section-count">{{ mockContactList.length }}</span>
+          <span class="section-count">{{ contactList.length }}</span>
         </div>
 
         <div v-if="contactAct" class="contact-groups">
@@ -41,10 +41,10 @@
                   @click="navToDetail(contact.id,ContactTargetType.FRIEND)"
               >
                 <div class="contact-avatar">
-                  <img :src="contact.contactAvatar || avatarUrl" alt="头像"/>
+                  <img :src="contact.contactAvatar || userDefaultAvatar" alt="头像"/>
                 </div>
                 <div class="contact-name">
-                  {{ contact.contactNickname || contact.contactRemark }}
+                  {{ contact.contactRemark || contact.contactNickname }}
                 </div>
               </div>
             </div>
@@ -61,7 +61,7 @@
             </span>
             <span class="section-title">群组</span>
           </div>
-          <span class="section-count">{{ mockGroupList.length }}</span>
+          <span class="section-count">{{ groupList.length }}</span>
         </div>
 
         <div v-if="groupAct" class="contact-groups">
@@ -79,7 +79,7 @@
                   @click="navToDetail(group.id,ContactTargetType.GROUP)"
               >
                 <div class="contact-avatar">
-                  <img :src="group.groupAvatar || avatarUrl" alt="群头像"/>
+                  <img :src="group.groupAvatar || groupDefaultAvatar" alt="群头像"/>
                 </div>
                 <div class="contact-name">
                   {{ group.groupName }}
@@ -100,93 +100,14 @@ import {pinyin} from "pinyin-pro";
 import groupDefaultAvatar from '@/assets/avatar/group-default.jpg'
 import {useRouter} from "vue-router";
 import {ContactTargetType} from "@/enums/contactEnum";
-
+import {useContact} from "@/hooks/useContact";
+import {useGroup} from "@/hooks/useGroup";
 //标记箭头激活状态
 const contactAct = ref<boolean>(false);
 const groupAct = ref<boolean>(false);
 const router = useRouter();
-
-interface ContactItemType {
-  id: number,
-  contactUserId: number,
-  contactNickname: string,
-  contactRemark: string,
-  contactAvatar: string,
-}
-
-interface GroupItemType {
-  id: number;
-  groupName: string;
-  groupAvatar: string;
-  memberCount: number;
-}
-
-//模拟联系人列表数据
-const mockContactList = [
-  {
-    id: 1,
-    contactUserId: 1,
-    contactNickname: "萌萌",
-    contactRemark: "小可爱",
-    contactAvatar: userDefaultAvatar,
-  }, {
-    id: 2,
-    contactUserId: 2,
-    contactNickname: "小米",
-    contactRemark: "可爱多",
-    contactAvatar: userDefaultAvatar,
-  }, {
-    id: 3,
-    contactUserId: 3,
-    contactNickname: "乐乐",
-    contactRemark: "乐乐",
-    contactAvatar: userDefaultAvatar,
-  }, {
-    id: 4,
-    contactUserId: 4,
-    contactNickname: "诗诗",
-    contactRemark: "诗诗",
-    contactAvatar: userDefaultAvatar,
-  },
-  {
-    id: 5,
-    contactUserId: 5,
-    contactNickname: "萌宝",
-    contactRemark: "小可爱",
-    contactAvatar: userDefaultAvatar,
-  }
-]
-const mockGroupList = [
-  {id: 101, groupName: "前端技术交流群", groupAvatar: groupDefaultAvatar, memberCount: 42},
-  {id: 102, groupName: "Java 后端架构讨论", groupAvatar: groupDefaultAvatar, memberCount: 128},
-  {id: 103, groupName: "周末开黑小分队", groupAvatar: groupDefaultAvatar, memberCount: 5},
-];
-//对联系人列表进行拼音排序
-const getContact = (): [string, contactItemType[]][] => {
-  const groupMap = new Map<string, contactItemType[]>();
-  mockContactList.forEach((item: contactItemType) => {
-    //如果有昵称就获取昵称，没有就使用备注
-    const name = item.contactNickname || item.contactRemark;
-    //进行拼音转换
-    const tmp = pinyin(name, {type: 'array', toneType: 'none'})
-    //取出tmp数组中的第一个元素并且只需要大写首字母
-    const firstLetter = tmp[0].charAt(0).toUpperCase();
-    //如果不存在就创建一个新的数组然后存储进去,此时对应的key的value一定有一个数组存在
-    if (!groupMap.has(firstLetter)) {
-      groupMap.set(firstLetter, []);
-    }
-    //数组一定存在，直接存储进去
-    groupMap.get(firstLetter)!.push(item);
-  })
-  //对groupMap按照key为小写字母升序来进行排序
-  let contactGroupMap = new Map(
-      [...groupMap.entries()].sort(([key1], [key2]) => {
-        return key1.localeCompare(key2)
-      })
-  );
-  // 将 Map 转换为 [key, value] 二维数组：[['L', [...]], ['M', [...]], ...]
-  return Array.from(contactGroupMap.entries());
-}
+const {contactList, fetchContactList, resetContactList} = useContact()
+const {groupList, fetchGroupList, resetGroupList} = useGroup()
 /**
  * 通用拼音首字母分组与升序排序工具函数
  * @param list 原始数据列表
@@ -218,13 +139,13 @@ const groupByPinyin = <T>(
   });
 };
 // 联系人分组结果
-const contactGroups = computed<ContactItemType>(() =>
-    groupByPinyin(mockContactList, (item) => item.contactRemark || item.contactNickname)
+const contactGroups = computed(() =>
+    groupByPinyin(contactList.value, (item) => item.contactRemark || item.contactNickname)
 );
 
 // 群组分组结果
-const groupChatGroups = computed<GroupItemType>(() =>
-    groupByPinyin(mockGroupList, (item) => item.groupName)
+const groupChatGroups = computed(() =>
+    groupByPinyin(groupList.value, (item) => item.groupName)
 );
 const navToDetail = (id: number, type?: ContactTargetType) => {
   router.push({
@@ -235,6 +156,12 @@ const navToDetail = (id: number, type?: ContactTargetType) => {
     }
   })
 }
+onMounted(() => {
+  //请求联系人列表
+  fetchContactList()
+  //请求群组列表
+  fetchGroupList()
+})
 </script>
 <style lang="scss" scoped>
 #contact-list-container {

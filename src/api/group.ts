@@ -1,0 +1,10 @@
+import request from "@/utils/request";
+import type {Result} from "@/types/request";
+import type {GroupVo} from "@/types/group";
+//获取群组列表接口
+export const getGroupListApi = (): Promise<Result<GroupVo[]>> => {
+    return request<any, Result<GroupVo>>({
+        url: '/group/list',
+        method: 'get',
+    })
+}
