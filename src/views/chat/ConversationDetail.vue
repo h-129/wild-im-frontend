@@ -8,8 +8,8 @@
         <EllipsisOutlined :style="{fontSize: '24px',color: '#333'}"/>
       </div>
     </div>
-    <MessagePanel :conversation="currentConversation" class="message-panel"/>
-    <MessageInput :conversation="currentConversation" class="message-input"/>
+    <MessagePanel :message-list="messageList" class="message-panel"/>
+    <MessageInput :conversation="currentConversation" class="message-input" @sent="appendMessage"/>
   </div>
 </template>
 <script lang="ts" setup>

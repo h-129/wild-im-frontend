@@ -34,7 +34,7 @@
       <div class="btn-wrapper">
         <a-tooltip>
           <template #title>Enter发送消息，Ctrl + Enter 换行</template>
-          <a-button type="primary" @click="handleSend">发送</a-button>
+          <a-button :loading="isSending" type="primary" @click="handleSend">{{ sendBtnText }}</a-button>
         </a-tooltip>
       </div>
       <!--    上传控件 允许多选-->
@@ -51,12 +51,18 @@ import {nextTick} from "vue";
 import {message} from "ant-design-vue";
 import type {ConversationItem} from "@/types/conversation";
 import {ConversationType} from "@/enums/conversationEnum";
-import type {TypingSendPayload} from "@/types/message";
+import type {MessageVo, SendMessageDto, TypingSendPayload} from "@/types/message";
 import {send, SocketMessageType} from "@/utils/socket";
+import {sendMessageApi, uploadPrivateImageApi} from "@/api/message";
+import {MessageType} from "@/enums/messageEnum";
 //接收父组件传递过来的会话项
 const props = defineProps<
     { conversation?: ConversationItem }
 >()
+//定义事件，用于发送消息后，触发父组件的事件
+const emit = defineEmits<{
+  sent: [msg: MessageVo]
+}>()
 const inputWrapperRef = ref(null);
 
 //定义预览图片的接口类型
@@ -102,6 +108,11 @@ const removeImage = (index: number) => {
     URL.revokeObjectURL(removed.previewUrl)
   }
 }
+//防止重复点击发送
+const isSending = ref(false)
+const sendBtnText = computed(() => {
+  return isSending.value ? '发送中' : '发送'
+})
 const menus = [
   {
     name: "sticker",
@@ -136,7 +147,6 @@ const handleFileChange = (e: Event) => {
   if (!files || files.length === 0) {
     return
   }
-  console.log(files)
   //为了方便处理，转换成数组
   const selectedFiles = Array.from(files)
   addImages(selectedFiles)
@@ -145,7 +155,7 @@ const handleFileChange = (e: Event) => {
 }
 //选择表情包变化时
 const handleEmojiChange = (emoji) => {
-  content.value += emoji
+  inputText.value += emoji
 }
 
 function openStickerBox(e?: MouseEvent) {
@@ -255,9 +265,62 @@ const handleInput = () => {
   })
 }
 //处理发送事件
-const handleSend = () => {
-
+const handleSend = async () => {
+  try {
+    const conv = props.conversation
+    console.log(conv)
+    if (!conv || isSending.value) return;
+    const text = inputText.value.trim();
+    if (!text && fileList.value.length === 0) return
+    isSending.value = true
+    //先处理图片上传
+    while (fileList.value.length > 0) {
+      //调用上传图片的接口进行图片上传
+      const {file} = fileList.value[0]
+      const uploadRes = await uploadPrivateImageApi(file)
+      const fileUrl = uploadRes.data.fileUrl
+      //封装图片载荷
+      const imagePayload: SendMessageDto = {
+        conversationId: conv.id,
+        targetId: conv.targetId,
+        conversationType: conv.type,
+        type: MessageType.IMAGE,
+        fileName: file.name,
+        fileUrl: fileUrl,
+        fileSize: file.size,
+        fileType: file.type,
+      }
+      //发送图片消息
+      const msgRes = await sendMessageApi(imagePayload);
+      //将返回的消息对象触发 sent 事件，通知父组件更新消息列表
+      emit('sent', msgRes.data)
+      removeImage(0)//发送成功后，移除图片
+    }
+    //如果文本消息存在
+    if (text) {
+      //封装文本载荷
+      const textPayload: SendMessageDto = {
+        conversationId: conv.id,
+        targetId: conv.targetId,
+        conversationType: conv.type,
+        type: MessageType.TEXT,
+        content: text,
+      }
+      //发送文本消息
+      const msgRes = await sendMessageApi(textPayload);
+      emit('sent', msgRes.data)//将成功返回的消息对象触发 sent 事件，通知父组件更新消息列表
+      inputText.value = ''
+    }
+    //发送完成后后，清空 typing 消息
+    lastTypingSentTime = 0
+  } catch (e) {
+    console.error("发送消息失败:", e)
+    message.error("发送消息失败,请稍后重试")
+  } finally {
+    isSending.value = false
+  }
 }
+
 //切换会话时，清空 typing 消息
 watch(
     () => props.conversation?.id,

@@ -90,3 +90,11 @@ export interface TypingPushPayload {
     conversationId: number;
     fromUserId: number;
 }
+
+/**
+ * 上传图片返回类型
+ */
+export interface UploadVo {
+    fileUrl: string
+    thumbnailUrl: string
+}
