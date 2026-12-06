@@ -10,7 +10,7 @@
         <!--        同一分钟内发送的消息，只显示一个发送时间-->
         <div v-if="item.createTime!==messageList[index-1]?.sendTime" class="time">{{ item.sendTime }}</div>
         <!--        根据消息类型采用不同的消息组件展示-->
-        <component :is="components.TEXT" :message="item"/>
+        <component :is="components[item.type] || TextMessage" :message="item"/>
       </div>
     </div>
   </div>
@@ -18,6 +18,8 @@
 <script lang="ts" setup>
 
 import TextMessage from "@/views/chat/messages/TextMessage.vue";
+import ImageMessage from "@/views/chat/messages/ImageMessage.vue";
+import FileMessage from "@/views/chat/messages/FileMessage.vue";
 import type {MessageItem} from "@/hooks/useMessage";
 import {useRoute} from "vue-router";
 //接收父组件传递的消息列表
@@ -27,7 +29,9 @@ const props = defineProps<{
 const route = useRoute();
 //缓存消息组件
 const components = {
-  TEXT: TextMessage
+  TEXT: TextMessage,
+  IMAGE: ImageMessage,
+  FILE: FileMessage,
 }
 </script>
 <style lang="scss" scoped>

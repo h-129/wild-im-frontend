@@ -169,7 +169,6 @@ function pickPhoto() {
   nextTick(() => {
     uploadRef.value.click()
   })
-  console.log(uploadRef.value)
 }
 
 function attachFile() {
@@ -268,7 +267,6 @@ const handleInput = () => {
 const handleSend = async () => {
   try {
     const conv = props.conversation
-    console.log(conv)
     if (!conv || isSending.value) return;
     const text = inputText.value.trim();
     if (!text && fileList.value.length === 0) return
@@ -279,6 +277,7 @@ const handleSend = async () => {
       const {file} = fileList.value[0]
       const uploadRes = await uploadPrivateImageApi(file)
       const fileUrl = uploadRes.data.fileUrl
+      const thumbUrl = uploadRes.data.thumbUrl
       //封装图片载荷
       const imagePayload: SendMessageDto = {
         conversationId: conv.id,
@@ -289,7 +288,9 @@ const handleSend = async () => {
         fileUrl: fileUrl,
         fileSize: file.size,
         fileType: file.type,
+        thumbUrl: thumbUrl,
       }
+      console.log(imagePayload)
       //发送图片消息
       const msgRes = await sendMessageApi(imagePayload);
       //将返回的消息对象触发 sent 事件，通知父组件更新消息列表

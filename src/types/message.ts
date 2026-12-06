@@ -96,5 +96,5 @@ export interface TypingPushPayload {
  */
 export interface UploadVo {
     fileUrl: string
-    thumbnailUrl: string
+    thumbUrl: string
 }
