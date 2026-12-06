@@ -25,6 +25,8 @@ export const useMessage = () => {
                 lastMessageId,
                 size,
             });
+            // 只处理当前正在打开的会话
+            if (conversationId !== Number(route.query.id)) return;
             const list: MessageItem[] = (res.data ?? []).map(toMessageItem);
             // 首次加载直接覆盖；后续上拉加载历史记录（传了 lastMessageId）时拼到数组最前面
             if (lastMessageId) {
