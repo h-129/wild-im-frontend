@@ -1,5 +1,5 @@
 import type {GroupVo} from "@/types/group";
-import {getGroupListApi} from "@/api/group";
+import {getJoinedGroupListApi} from "@/api/group";
 //群组列表
 const groupList = ref<GroupVo[]>([])
 const loading = ref(false)
@@ -11,7 +11,7 @@ const fetchGroupList = async (forceRefresh: boolean = false) => {
     if (loading.value) return //如果正在加载中，直接返回
     try {
         loading.value = true
-        const res = await getGroupListApi()
+        const res = await getJoinedGroupListApi()
         groupList.value = res.data || []
         loaded = true
     } catch (e) {

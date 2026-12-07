@@ -79,10 +79,10 @@
                   @click="navToDetail(group.id,ContactTargetType.GROUP)"
               >
                 <div class="contact-avatar">
-                  <img :src="group.groupAvatar || groupDefaultAvatar" alt="群头像"/>
+                  <img :src="group.avatar || groupDefaultAvatar" alt="群头像"/>
                 </div>
                 <div class="contact-name">
-                  {{ group.groupName }}
+                  {{ group.displayName }}
                   <span class="member-count">({{ group.memberCount }})</span>
                 </div>
               </div>
@@ -145,7 +145,7 @@ const contactGroups = computed(() =>
 
 // 群组分组结果
 const groupChatGroups = computed(() =>
-    groupByPinyin(groupList.value, (item) => item.groupName)
+    groupByPinyin(groupList.value, (item) => item.displayName)
 );
 const navToDetail = (id: number, type?: ContactTargetType) => {
   router.push({

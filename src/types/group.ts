@@ -2,8 +2,26 @@
  * 群组VO
  */
 export interface GroupVo {
-    id: number,
-    groupName: string,
-    groupAvatar: string,
-    memberCount: number,
+    /** 群组ID */
+    id: number
+    /** 关联的群聊会话ID */
+    conversationId: number
+    /** 群原始名称 */
+    name: string
+    /** 当前用户对该群的备注 */
+    remark?: string
+    /** 前端列表最终展示名称（优先群备注，无备注则群名称） */
+    displayName: string
+    /** 群头像 */
+    avatar?: string
+    /** 群公告 */
+    notice?: string
+    /** 群状态 */
+    status: string
+    /** 当前用户在群内的角色 */
+    role: string
+    /** 群成员总人数 */
+    memberCount: number
+    /** 当前用户入群时间 */
+    joinTime: string
 }
