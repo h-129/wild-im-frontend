@@ -1,84 +1,80 @@
 import {createRouter, createWebHashHistory} from 'vue-router'
-import Error from '@/views/error/index.vue'
 import Main from '@/layout/main/index.vue'
-import Chat from '@/views/chat/index.vue'
-import ConversationDetail from '@/views/chat/ConversationDetail.vue'
-import Contact from '@/views/contact/index.vue'
-import ContactDetail from '@/views/contact/ContactDetail.vue'
 
 const routes = [
     {
         path: '/',
+        name: 'Main',
         component: Main,
-        redirect: '/chat/index',
+        redirect: '/chat',
         children: [
             {
-                path: '/chat/index',
-                component: Chat,
-                meta: {
-                    title: '聊天'
-                },
+                path: 'chat',
+                name: 'Chat',
+                component: () => import('@/views/chat/index.vue'),
+                meta: {title: '聊天'},
                 children: [
                     {
                         path: 'detail',
-                        component: ConversationDetail,
-                        meta: {
-                            title: '详情页'
-                        }
+                        name: 'ConversationDetail',
+                        component: () => import('@/views/chat/ConversationDetail.vue'),
+                        meta: {title: '会话详情'}
                     }
                 ]
             },
             {
-                path: '/contact/index',
-                component: Contact,
-                meta: {
-                    title: '联系人'
-                },
+                path: 'contact',
+                name: 'Contact',
+                component: () => import('@/views/contact/index.vue'),
+                meta: {title: '联系人'},
                 children: [
                     {
-                        path: 'detail',
-                        component: ContactDetail,
-                        meta: {
-                            title: '详情页'
-                        }
+                        path: 'friend',
+                        name: 'FriendDetail',
+                        component: () => import('@/views/contact/FriendDetail.vue'),
+                        meta: {title: '好友详情'}
+                    },
+                    {
+                        path: 'group',
+                        name: 'GroupDetail',
+                        component: () => import('@/views/contact/GroupDetail.vue'),
+                        meta: {title: '群组详情'}
                     }
                 ]
             }
         ]
-    }, {
+    },
+    {
         path: '/auth',
         name: 'Auth',
-        // 父级布局组件
         component: () => import('@/views/login/AuthLayout.vue'),
-        redirect: '/auth/login', // 默认重定向到登录
+        redirect: '/auth/login',
         children: [
             {
                 path: 'login',
                 name: 'Login',
                 component: () => import('@/views/login/LoginView.vue'),
-                meta: {
-                    title: '登录',
-                }
+                meta: {title: '登录'}
             },
             {
                 path: 'register',
                 name: 'Register',
                 component: () => import('@/views/login/RegisterView.vue'),
-                meta: {
-                    title: '注册',
-                }
+                meta: {title: '注册'}
             }
         ]
-    }, {
+    },
+    {
         path: '/:pathMatch(.*)*',
-        component: Error,
-        meta: {
-            title: '404',
-        }
+        name: 'NotFound',
+        component: () => import('@/views/error/index.vue'),
+        meta: {title: '404'}
     }
 ]
+
 const router = createRouter({
     history: createWebHashHistory(),
-    routes,
+    routes
 })
+
 export default router

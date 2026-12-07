@@ -148,13 +148,14 @@ const groupChatGroups = computed(() =>
     groupByPinyin(groupList.value, (item) => item.displayName)
 );
 const navToDetail = (id: number, type?: ContactTargetType) => {
+  const path = type === ContactTargetType.FRIEND ? '/contact/friend' : '/contact/group';
   router.push({
-    path: '/contact/index/detail',
+    path,
     query: {
       id: id,
-      type: type,
+      type: type
     }
-  })
+  });
 }
 onMounted(() => {
   //请求联系人列表

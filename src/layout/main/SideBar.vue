@@ -55,12 +55,12 @@ const avatarUrl = computed(() => {
 const menuList: menuType[] = [
   {
     name: '消息',
-    path: '/chat/index',
+    path: '/chat',
     icon: Chat,
     iconSelected: ChatFill
   }, {
     name: '联系人',
-    path: '/contact/index',
+    path: '/contact',
     icon: Contact,
     iconSelected: ContactFill
   }

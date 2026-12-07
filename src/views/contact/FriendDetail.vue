@@ -1,6 +1,6 @@
 <template>
-  <div id="contact-detail-container">
-    联系人详情页
+  <div id="friend-detail-wrapper">
+    好友详情页面
   </div>
 </template>
 <script lang="ts" setup>

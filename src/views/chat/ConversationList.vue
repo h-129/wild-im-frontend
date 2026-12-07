@@ -141,7 +141,7 @@ const navToDetail = ({id, type}: {
   type?: ConversationType;
 }) => {
   router.push({
-    path: "/chat/index/detail",
+    path: "/chat/detail",
     query: {
       id: id,
       type: type,
