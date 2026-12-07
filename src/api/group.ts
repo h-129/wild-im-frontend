@@ -4,7 +4,7 @@ import type {GroupVo} from "@/types/group";
 //获取群组列表接口
 export const getJoinedGroupListApi = (): Promise<Result<GroupVo[]>> => {
     return request<any, Result<GroupVo[]>>({
-        url: '/group/joined',
+        url: '/group/list',
         method: 'get',
     })
 }
