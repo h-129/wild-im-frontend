@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import DefaultAvatar from '@/assets/avatar/user-default.jpg'
+import DefaultAvatar from '@/assets/avatar/user-default.jpeg'
 
 const props = defineProps({
   message: {
@@ -90,7 +90,7 @@ const props = defineProps({
       align-items: flex-end;
 
       .content-wrapper {
-       
+
       }
     }
   }

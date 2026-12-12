@@ -27,7 +27,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import defaultAvatar from '@/assets/avatar/user-default.jpg'
+import DefaultAvatar from '@/assets/avatar/user-default.jpeg'
 import {useRoute} from "vue-router";
 import {useRouter} from "vue-router";
 import Chat from '@/assets/raw-icon/chat.svg'
@@ -49,7 +49,7 @@ const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
 const avatarUrl = computed(() => {
-  return userStore.getUserInfo?.avatar || defaultAvatar;
+  return userStore.getUserInfo?.avatar || DefaultAvatar;
 })
 //菜单数据
 const menuList: menuType[] = [

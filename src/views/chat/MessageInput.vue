@@ -344,7 +344,7 @@ onUnmounted(() => {
     position: relative;
     display: flex;
     flex-direction: column;
-    border-top: 1px solid #FFECCB;
+    border-top: 1px solid #e8e9eb;
     background-color: #f5f5f5;
     padding: 0 20px 0 10px;
 

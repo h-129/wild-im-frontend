@@ -30,7 +30,7 @@
 
 <script lang="ts" setup>
 import {computed} from 'vue'
-import DefaultAvatar from '@/assets/avatar/user-default.jpg'
+import DefaultAvatar from '@/assets/avatar/user-default.jpeg'
 
 const props = defineProps({
   message: {

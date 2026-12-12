@@ -119,8 +119,9 @@ onUnmounted(() => {
     align-items: center;
     padding: 0 20px;
     box-sizing: border-box;
-    background-color: #f5f5f5;
+    background-color: #f5f6f7;
     opacity: 0.6;
+    border-bottom: 1px solid #e8e9eb;
 
     .left {
       color: #FF5A22;

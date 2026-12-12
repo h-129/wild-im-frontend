@@ -26,7 +26,7 @@
                 :src="
                 item.type === ConversationType.SYSTEM
                   ? IconNotice
-                  : item.avatar || avatarDefault
+                  : item.avatar || DefaultAvatar
               "
                 alt="图片加载失败..."
             />
@@ -61,7 +61,7 @@
 import {onMounted} from "vue";
 import {PlusOutlined} from "@ant-design/icons-vue";
 import IconNotice from "@/assets/raw-icon/notice.svg";
-import avatarDefault from "@/assets/avatar/user-default.jpg";
+import DefaultAvatar from "@/assets/avatar/user-default.jpeg";
 import {ConversationType} from "@/enums/conversationEnum";
 import {MessageType} from "@/enums/messageEnum";
 import type {ConversationItem, MessageVo} from "@/types/conversation";

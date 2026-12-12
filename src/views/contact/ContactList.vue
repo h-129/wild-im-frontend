@@ -94,10 +94,10 @@
   </div>
 </template>
 <script lang="ts" setup>
-import userDefaultAvatar from "@/assets/avatar/user-default.jpg"
+import userDefaultAvatar from "@/assets/avatar/user-default.jpeg"
 import {PlusOutlined, RightOutlined} from "@ant-design/icons-vue";
 import {pinyin} from "pinyin-pro";
-import groupDefaultAvatar from '@/assets/avatar/group-default.jpg'
+import groupDefaultAvatar from '@/assets/avatar/group-default.jpeg'
 import {useRouter} from "vue-router";
 import {ContactTargetType} from "@/enums/contactEnum";
 import {useContact} from "@/hooks/useContact";
