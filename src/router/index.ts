@@ -31,7 +31,7 @@ const routes = [
                     {
                         path: 'friend',
                         name: 'FriendDetail',
-                        component: () => import('@/views/contact/FriendDetail.vue'),
+                        component: () => import('@/views/contact/ContactDetail.vue'),
                         meta: {title: '好友详情'}
                     },
                     {
