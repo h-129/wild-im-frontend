@@ -16,3 +16,11 @@ export interface ConversationItem {
     groupMemberCount?: number | null;
     latestMessage?: MessageVo | null;
 }
+
+/**
+ * 打开会话请求参数
+ */
+export interface ConversationOpenDto {
+    targetId: number;
+    conversationType: ConversationType;
+}

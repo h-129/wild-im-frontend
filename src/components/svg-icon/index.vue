@@ -19,7 +19,6 @@ const props = defineProps({
 const symbolId = computed(() => {
   return `#${props.name}`
 })
-console.log(symbolId.value)
 </script>
 <style scoped>
 .svg-icon {

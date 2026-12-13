@@ -40,7 +40,7 @@
       <a-divider/>
       <!--底部操作区 -->
       <div class="action-bar">
-        <a-button :icon="h(MessageOutlined)" type="primary">
+        <a-button :icon="h(MessageOutlined)" type="primary" @click="handleSendMessage">
           发消息
         </a-button>
         <a-button :icon="h(PhoneOutlined)">
@@ -57,7 +57,13 @@ import type {ContactDetailVo} from "@/types/contact";
 import {getContactDetailApi} from "@/api/contact";
 import {useRoute} from "vue-router";
 import {MessageOutlined, PhoneOutlined} from '@ant-design/icons-vue'
+import {openConversationApi} from "@/api/conversation";
+import type {ConversationOpenDto} from "@/types/conversation";
+import {ConversationType} from "@/enums/conversationEnum";
+import {useRouter} from "vue-router";
 
+const router = useRouter();
+const sending = ref(false)
 const route = useRoute()
 const contactInfo = ref<ContactDetailVo>({})
 //获取联系人详情信息接口
@@ -65,6 +71,35 @@ const getContactDetail = async (id: number) => {
   const res = await getContactDetailApi(id)
   contactInfo.value = res.data || {}
 }
+//处理发送消息按钮事件
+const handleSendMessage = async () => {
+  //如果当前联系人不存在或正在发送消息，直接返回
+  if (!contactInfo.value.id || sending.value) {
+    return
+  }
+  sending.value = true
+  try { //调用后端获取会话id，有则复用无则新建会话id返回
+    let dto: ConversationOpenDto = {
+      targetId: route.query.id,
+      conversationType: ConversationType.SINGLE
+    }
+    const res = await openConversationApi(dto)
+    const conversationId = res.data
+    //跳转到会话详情页
+    await router.push({
+      path: '/chat/detail',
+      query: {
+        id: conversationId,
+        type: ConversationType.SINGLE
+      }
+    })
+  } catch (e) {
+    console.error(e)
+  } finally {
+    sending.value = false
+  }
+}
+
 watch(
     () => route.query.id,
     (newId) => {

@@ -18,6 +18,7 @@
         <div
             v-for="item in conversationList"
             :key="item.id"
+            :class="{ active: item.id === activeId }"
             class="conversation-item"
             @click="handleSelectConversation(item)"
         >
@@ -58,7 +59,6 @@
 </template>
 
 <script lang="ts" setup>
-import {onMounted} from "vue";
 import {PlusOutlined} from "@ant-design/icons-vue";
 import IconNotice from "@/assets/raw-icon/notice.svg";
 import DefaultAvatar from "@/assets/avatar/user-default.jpeg";
@@ -66,14 +66,30 @@ import {ConversationType} from "@/enums/conversationEnum";
 import {MessageType} from "@/enums/messageEnum";
 import type {ConversationItem, MessageVo} from "@/types/conversation";
 import {useConversation} from "@/hooks/useConversation";
-import {useRouter} from "vue-router";
+import {useRouter, useRoute} from "vue-router";
 
+const route = useRoute();
 const {keyword, conversationList, clearUnread, fetchConversations} = useConversation();
 const router = useRouter();
+// 当前路由选中的会话 ID
+const activeId = computed(() => (route.query.id ? Number(route.query.id) : null));
+// 监听路由变化（同时替代原来的 onMounted，因为加了 immediate: true）
+watch(
+    activeId,
+    async (newId) => {
+      // 列表为空，或者刚新建的会话还不在当前列表里 -> 重新拉一次最新列表
+      const exists = newId && conversationList.value.some((item) => item.id === newId);
+      if (conversationList.value.length === 0 || (newId && !exists)) {
+        await fetchConversations();
+      }
 
-onMounted(() => {
-  fetchConversations();
-});
+      // 如果当前有选中的会话，顺手清空它的未读数
+      if (newId) {
+        clearUnread(newId);
+      }
+    },
+    {immediate: true}
+);
 
 // 格式化时间：今天显示 HH:mm，昨天显示 "昨天"，更早显示 MM/dd
 const formatTime = (sendTime?: string): string => {
@@ -218,6 +234,10 @@ const handleSelectConversation = (item: ConversationItem) => {
 
         &:hover {
           background: #e0e0e0;
+        }
+
+        &.active {
+          background: #d9e8ff; // 选中态高亮
         }
 
         .left {
