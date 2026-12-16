@@ -25,3 +25,28 @@ export interface GroupVo {
     /** 当前用户入群时间 */
     joinTime: string
 }
+
+/** 群成员角色 */
+export type GroupRole = 'OWNER' | 'ADMIN' | 'MEMBER'
+
+/** 群成员信息 */
+export interface GroupMemberVo {
+    userId: number
+    nickname: string
+    avatar?: string
+    role: GroupRole
+}
+
+/** 群聊详情 */
+export interface GroupDetailVo {
+    id: number
+    name: string
+    avatar?: string
+    memberCount: number
+    notice?: string
+    ownerName: string
+    myGroupNickname?: string // 当前用户在群内的备注
+    myRole?: GroupRole // 当前用户在群内的角色
+    createTime: string
+    previewMembers: GroupMemberVo[]
+}
