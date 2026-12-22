@@ -4,4 +4,6 @@ export interface UserInfo {
     username: string;
     nickname: string;
     avatar: string;
+    sex: number;
+    motto: string;
 }

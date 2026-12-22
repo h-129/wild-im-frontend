@@ -4,7 +4,8 @@
     <div class="header">
       <!--      头像-->
       <div class="avatar-wrapper flex justify-center items-center">
-        <a-avatar :src="avatarUrl" alt="图片加载失败..."/>
+        <a-avatar :src="avatarUrl" alt="图片加载失败..." @click="editProfileOpen = true"/>
+        <EditProfileModal :open="editProfileOpen" @update:open="handleOpenChange"/>
       </div>
       <!--      菜单-->
       <div v-for="(item, index) in menuList" :key="index" class="menu" @click="handleNavTo(item.path)">
@@ -37,6 +38,13 @@ import ContactFill from '@/assets/raw-icon/contact-fill.svg'
 import {message} from 'ant-design-vue';
 import {useUserStore} from "@/store";
 import {LoginOutlined} from "@ant-design/icons-vue";
+import EditProfileModal from "@/components/user/EditProfileModal.vue";
+
+const editProfileOpen = ref(false)
+// 所有开关状态变更都收敛到父组件这里统一处理
+const handleOpenChange = (val: boolean) => {
+  editProfileOpen.value = val
+}
 
 interface menuType {
   name: string,
