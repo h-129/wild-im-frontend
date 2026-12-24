@@ -1,20 +1,34 @@
 <template>
   <div id="side-bar-container">
-    <!--    头部-->
+    <!-- 头部 -->
     <div class="header">
-      <!--      头像-->
+      <!-- 只给头像这一处包一层 a-popover -->
       <div class="avatar-wrapper flex justify-center items-center">
-        <a-avatar :src="avatarUrl" alt="图片加载失败..." @click="editProfileOpen = true"/>
-        <EditProfileModal :open="editProfileOpen" @update:open="handleOpenChange"/>
+        <a-popover
+            v-model:open="profileCardOpen"
+            :overlay-inner-style="{ padding: '0', borderRadius: '12px', overflow: 'hidden' }"
+            placement="rightTop"
+            trigger="click"
+        >
+          <template #content>
+            <UserProfileCard
+                :user="userStore.getUserInfo"
+                mode="self"
+                @edit="handleOpenEdit"
+            />
+          </template>
+          <a-avatar :src="avatarUrl" alt="图片加载失败..." class="avatar-trigger"/>
+        </a-popover>
       </div>
-      <!--      菜单-->
+
+      <!-- 菜单 -->
       <div v-for="(item, index) in menuList" :key="index" class="menu" @click="handleNavTo(item.path)">
-        <img :src="route.path===item.path?item.iconSelected:item.icon" alt="加载失败..." class="icon">
+        <img :src="route.path === item.path ? item.iconSelected : item.icon" alt="加载失败..." class="icon">
       </div>
     </div>
-    <!--    底部-->
+
+    <!-- 底部：原样保留 -->
     <div class="footer">
-      <!--      确认框-->
       <a-popconfirm
           cancel-text="取消"
           ok-text="确认"
@@ -22,15 +36,18 @@
           @cancel="cancel"
           @confirm="confirm"
       >
-        <LoginOutlined style="color:#ffffff"/>
+        <LoginOutlined class="logout-icon" style="color:#ffffff"/>
       </a-popconfirm>
     </div>
+
+    <!-- 把 EditProfileModal 挪到这里，和 a-popover 平级，避免关名片时弹窗跟着消失 -->
+    <EditProfileModal :open="editProfileOpen" @update:open="handleOpenChange"/>
   </div>
 </template>
+
 <script lang="ts" setup>
 import DefaultAvatar from '@/assets/avatar/user-default.jpeg'
-import {useRoute} from "vue-router";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import Chat from '@/assets/raw-icon/chat.svg'
 import ChatFill from '@/assets/raw-icon/chat-fill.svg'
 import Contact from '@/assets/raw-icon/contact.svg'
@@ -39,9 +56,18 @@ import {message} from 'ant-design-vue';
 import {useUserStore} from "@/store";
 import {LoginOutlined} from "@ant-design/icons-vue";
 import EditProfileModal from "@/components/user/EditProfileModal.vue";
+import UserProfileCard from "@/components/user/UserProfileCard.vue";
 
+// 两个独立开关：一个小名片，一个大弹窗
+const profileCardOpen = ref(false)
 const editProfileOpen = ref(false)
-// 所有开关状态变更都收敛到父组件这里统一处理
+
+// 收到名片组件发出的 @edit 信号后：先关小名片，再开大弹窗
+const handleOpenEdit = () => {
+  profileCardOpen.value = false
+  editProfileOpen.value = true
+}
+
 const handleOpenChange = (val: boolean) => {
   editProfileOpen.value = val
 }
@@ -59,28 +85,28 @@ const userStore = useUserStore();
 const avatarUrl = computed(() => {
   return userStore.getUserInfo?.avatar || DefaultAvatar;
 })
-//菜单数据
+
 const menuList: menuType[] = [
   {
     name: '消息',
     path: '/chat',
     icon: Chat,
     iconSelected: ChatFill
-  }, {
+  },
+  {
     name: '联系人',
     path: '/contact',
     icon: Contact,
     iconSelected: ContactFill
   }
 ]
-//菜单跳转事件
-const handleNavTo: void = (to: string) => {
+
+const handleNavTo = (to: string): void => {
   router.push({
     path: to
   })
 }
 
-//确认框确认事件
 const confirm = () => {
   userStore.clear()
   router.replace({
@@ -88,22 +114,22 @@ const confirm = () => {
   })
   message.success('退出登录成功');
 };
-//确认框取消事件
+
 const cancel = () => {
   message.info('已取消');
 };
 </script>
+
 <style lang="scss" scoped>
 #side-bar-container {
   width: 80px;
   height: 100%;
   background: #262626;
-  cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 0; // 上下留出一些呼吸空间
+  padding: 20px 0;
   box-sizing: border-box;
 
   .header {
@@ -112,13 +138,17 @@ const cancel = () => {
       height: 80px;
       margin: 20px auto;
 
+      .avatar-trigger {
+        cursor: pointer;
+      }
+
       :deep(.ant-avatar) {
         width: 50px;
         height: 50px;
+        transition: transform 0.3s;
 
         &:hover {
           transform: scale(1.1);
-          transition: transform 0.5s;
         }
       }
     }
@@ -127,6 +157,7 @@ const cancel = () => {
       display: flex;
       justify-content: center;
       padding: 16px 0;
+      cursor: pointer;
 
       .icon {
         width: 32px;
@@ -142,7 +173,10 @@ const cancel = () => {
     align-items: center;
     margin-bottom: 10px;
     font-size: 32px;
-  }
 
+    .logout-icon {
+      cursor: pointer;
+    }
+  }
 }
 </style>

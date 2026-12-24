@@ -1,5 +1,13 @@
 <template>
-  <a-modal :open="open" title="编辑个人资料" @cancel="handleCancel" @ok="handleOk">
+  <a-modal
+      :closable="!submitting"
+      :confirm-loading="submitting"
+      :mask-closable="!submitting"
+      :open="open"
+      title="编辑个人资料"
+      @cancel="handleCancel"
+      @ok="handleOk"
+  >
     <!--头像区域-->
     <div class="avatar-section">
       <a-upload
@@ -24,11 +32,12 @@
           :wrapper-col="{ style: { flex: 1 } }"
           label-align="left">
         <a-form-item label="账号">
-          <a-input v-model:value="formState.username" disabled>
-            <template #suffix>
-              <CopyOutlined/>
-            </template>
-          </a-input>
+          <div class="account-row">
+            <span class="account-text">{{ formState.username }}</span>
+            <a-tooltip title="复制账号">
+              <CopyOutlined class="copy-icon" @click="copyUsername"/>
+            </a-tooltip>
+          </div>
         </a-form-item>
         <a-form-item label="昵称" name="nickname">
           <a-input v-model:value="formState.nickname" :maxlength="10" show-count/>
@@ -85,6 +94,17 @@ const clearPendingAvatar = () => {
   }
   pendingAvatarFile.value = null
 }
+//复制账号
+const copyUsername = async () => {
+  const username = formState.username;
+  if (!username) return;
+  try {
+    await navigator.clipboard.writeText(username);
+    message.success("账号已复制");
+  } catch {
+    message.warning("复制失败，请手动复制");
+  }
+};
 //处理上传组件前置校验
 const handleBeforeUpload = (file: File) => {
   // 校验文件类型是否为图片
@@ -166,7 +186,7 @@ const handleOk = async () => {
     if (userStore.getUserInfo) {
       Object.assign(userStore.getUserInfo, payload)
     }
-    message.info("个人资料更新成功")
+    message.success("个人资料更新成功")
     clearPendingAvatar()
     //提交给父组件，关闭弹窗
     emit('update:open', false)
@@ -220,6 +240,30 @@ onUnmounted(() => {
 }
 
 .form-wrapper {
+  .account-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px; // 与其他表单项输入框等高对齐
+
+    .account-text {
+      color: #4b5563;
+      font-size: 14px;
+      user-select: text; // 保留鼠标拖选复制
+    }
+  }
+
+  .copy-icon {
+    color: #8c8c8c;
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #1677ff;
+    }
+  }
+
   .gender-radio-group {
     display: flex;
     gap: 8px;
