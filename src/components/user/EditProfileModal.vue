@@ -27,10 +27,11 @@
     <div class="form-wrapper">
       <a-form
           ref="formRef"
-          :label-col="{ style: { width: '80px' } }"
+          :label-col="{ xs: { span: 24 }, sm: { span: 4 } }"
           :model="formState"
-          :wrapper-col="{ style: { flex: 1 } }"
-          label-align="left">
+          :wrapper-col="{ xs: { span: 24 }, sm: { span: 20 } }"
+          label-align="left"
+      >
         <a-form-item label="账号">
           <div class="account-row">
             <span class="account-text">{{ formState.username }}</span>
